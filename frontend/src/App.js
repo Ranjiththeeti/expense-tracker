@@ -278,7 +278,7 @@ function App() {
                     Add Income
                   </Button>
                 </DialogTrigger>
-                <DialogContent>
+                <DialogContent className="max-w-md">
                   <DialogHeader>
                     <DialogTitle>Add Income</DialogTitle>
                   </DialogHeader>
@@ -309,7 +309,7 @@ function App() {
                             {format(incomeForm.date, "PPP")}
                           </Button>
                         </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0">
+                        <PopoverContent className="w-auto p-0" align="start">
                           <Calendar
                             mode="single"
                             selected={incomeForm.date}
@@ -319,9 +319,21 @@ function App() {
                         </PopoverContent>
                       </Popover>
                     </div>
-                    <Button onClick={handleAddIncome} className="w-full">
-                      Add Income
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button 
+                        variant="outline" 
+                        onClick={() => setShowIncomeDialog(false)} 
+                        className="flex-1"
+                      >
+                        Cancel
+                      </Button>
+                      <Button 
+                        onClick={handleAddIncome} 
+                        className="flex-1 bg-green-500 hover:bg-green-600"
+                      >
+                        Add Income
+                      </Button>
+                    </div>
                   </div>
                 </DialogContent>
               </Dialog>
