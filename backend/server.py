@@ -224,7 +224,7 @@ async def get_smart_insights(user_id: str):
             insights.append(f"🎉 Great job! You've only spent {spending_percentage:.0f}% of your income. You're saving well!")
     
     # Recent expense pattern
-    recent_total = sum(expense["amount"] for expense in expenses[-7:] if len(expenses) > 7 else expenses)
+    recent_total = sum(expense["amount"] for expense in (expenses[-7:] if len(expenses) > 7 else expenses))
     if recent_total > 1000:
         insights.append(f"🚨 You spent ₹{recent_total:.0f} recently. Consider tracking daily expenses more carefully!")
     
