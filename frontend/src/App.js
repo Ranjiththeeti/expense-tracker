@@ -372,7 +372,7 @@ function App() {
                     Add Expense
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-md">
+                <DialogContent className="max-w-md pointer-events-auto" onPointerDownOutside={(e) => e.preventDefault()}>
                   <DialogHeader>
                     <DialogTitle>Add Expense</DialogTitle>
                   </DialogHeader>
