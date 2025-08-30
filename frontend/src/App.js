@@ -345,7 +345,7 @@ function App() {
                     Add Expense
                   </Button>
                 </DialogTrigger>
-                <DialogContent>
+                <DialogContent className="max-w-md">
                   <DialogHeader>
                     <DialogTitle>Add Expense</DialogTitle>
                   </DialogHeader>
@@ -391,7 +391,7 @@ function App() {
                             {format(expenseForm.date, "PPP")}
                           </Button>
                         </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0">
+                        <PopoverContent className="w-auto p-0" align="start">
                           <Calendar
                             mode="single"
                             selected={expenseForm.date}
@@ -401,9 +401,21 @@ function App() {
                         </PopoverContent>
                       </Popover>
                     </div>
-                    <Button onClick={handleAddExpense} className="w-full">
-                      Add Expense
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button 
+                        variant="outline" 
+                        onClick={() => setShowExpenseDialog(false)} 
+                        className="flex-1"
+                      >
+                        Cancel
+                      </Button>
+                      <Button 
+                        onClick={handleAddExpense} 
+                        className="flex-1 bg-emerald-500 hover:bg-emerald-600"
+                      >
+                        Add Expense
+                      </Button>
+                    </div>
                   </div>
                 </DialogContent>
               </Dialog>
