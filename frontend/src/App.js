@@ -154,7 +154,15 @@ function App() {
     }
 
     try {
-      await axios.post(`${API}/expenses`, {
+      console.log("Adding expense:", {
+        user_id: currentUser.id,
+        category: expenseForm.category,
+        amount: parseFloat(expenseForm.amount),
+        description: expenseForm.description,
+        date: format(expenseForm.date, "yyyy-MM-dd")
+      });
+
+      const response = await axios.post(`${API}/expenses`, {
         user_id: currentUser.id,
         category: expenseForm.category,
         amount: parseFloat(expenseForm.amount),
@@ -162,14 +170,20 @@ function App() {
         date: format(expenseForm.date, "yyyy-MM-dd")
       });
       
+      console.log("Expense added successfully:", response.data);
+      
       setExpenseForm({ category: "", amount: "", description: "", date: new Date() });
       setShowExpenseDialog(false);
-      loadDashboardData(currentUser.id);
-      loadExpenses(currentUser.id);
-      loadInsights(currentUser.id);
+      
+      // Refresh all data
+      await loadDashboardData(currentUser.id);
+      await loadExpenses(currentUser.id);
+      await loadInsights(currentUser.id);
+      
+      alert("Expense added successfully!");
     } catch (error) {
       console.error("Error adding expense:", error);
-      alert("Error adding expense. Please try again.");
+      alert(`Error adding expense: ${error.response?.data?.detail || error.message}`);
     }
   };
 
