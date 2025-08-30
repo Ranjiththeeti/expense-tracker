@@ -581,18 +581,183 @@ function App() {
           </TabsContent>
 
           <TabsContent value="analytics" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Spending Analytics</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center py-8">
-                  <BarChart3 className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-500">Detailed charts and analytics coming soon!</p>
-                  <p className="text-sm text-gray-400 mt-2">Track more expenses to unlock powerful insights</p>
-                </div>
-              </CardContent>
-            </Card>
+            {dashboardData && (
+              <div className="grid gap-6 md:grid-cols-2">
+                {/* Category Spending Pie Chart */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <PieChart className="w-5 h-5" />
+                      Category Spending Distribution
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {Object.keys(dashboardData.category_breakdown).length > 0 ? (
+                      <ResponsiveContainer width="100%" height={300}>
+                        <RechartsPieChart>
+                          <Pie
+                            data={Object.entries(dashboardData.category_breakdown).map(([category, amount]) => ({
+                              name: category,
+                              value: amount,
+                              icon: getCategoryIcon(category)
+                            }))}
+                            cx="50%"
+                            cy="50%"
+                            labelLine={false}
+                            label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                            outerRadius={80}
+                            fill="#8884d8"
+                            dataKey="value"
+                          >
+                            {Object.entries(dashboardData.category_breakdown).map((entry, index) => (
+                              <Cell key={`cell-${index}`} fill={[
+                                '#10b981', '#ef4444', '#3b82f6', '#f59e0b', 
+                                '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16', '#f97316'
+                              ][index % 9]} />
+                            ))}
+                          </Pie>
+                          <Tooltip formatter={(value) => [`₹${value}`, 'Amount']} />
+                        </RechartsPieChart>
+                      </ResponsiveContainer>
+                    ) : (
+                      <div className="h-[300px] flex items-center justify-center text-gray-500">
+                        <div className="text-center">
+                          <PieChart className="w-16 h-16 mx-auto mb-4 opacity-50" />
+                          <p>No expense data yet</p>
+                          <p className="text-sm">Start adding expenses to see the breakdown</p>
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Daily Spending Trend */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <BarChart3 className="w-5 h-5" />
+                      Daily Spending Trend
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {Object.keys(dashboardData.daily_expenses).length > 0 ? (
+                      <ResponsiveContainer width="100%" height={300}>
+                        <BarChart
+                          data={Object.entries(dashboardData.daily_expenses)
+                            .map(([date, amount]) => ({
+                              date: new Date(date).toLocaleDateString('en-IN', { month: 'short', day: 'numeric' }),
+                              amount: amount,
+                              fullDate: date
+                            }))
+                            .sort((a, b) => new Date(a.fullDate) - new Date(b.fullDate))
+                            .slice(-7) // Last 7 days
+                          }
+                        >
+                          <CartesianGrid strokeDasharray="3 3" />
+                          <XAxis dataKey="date" />
+                          <YAxis />
+                          <Tooltip formatter={(value) => [`₹${value}`, 'Spent']} />
+                          <Bar dataKey="amount" fill="#10b981" radius={[4, 4, 0, 0]} />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    ) : (
+                      <div className="h-[300px] flex items-center justify-center text-gray-500">
+                        <div className="text-center">
+                          <BarChart3 className="w-16 h-16 mx-auto mb-4 opacity-50" />
+                          <p>No daily data yet</p>
+                          <p className="text-sm">Add some expenses to see trends</p>
+                        </div>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Monthly Overview */}
+                <Card className="md:col-span-2">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Activity className="w-5 h-5" />
+                      Monthly Financial Overview
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <ResponsiveContainer width="100%" height={300}>
+                      <LineChart
+                        data={[
+                          {
+                            name: 'Current Month',
+                            income: dashboardData.total_income,
+                            expenses: dashboardData.total_expenses,
+                            savings: dashboardData.available_balance
+                          }
+                        ]}
+                      >
+                        <CartesianGrid strokeDasharray="3 3" />
+                        <XAxis dataKey="name" />
+                        <YAxis />
+                        <Tooltip formatter={(value) => [`₹${value}`, '']} />
+                        <Legend />
+                        <Line type="monotone" dataKey="income" stroke="#10b981" strokeWidth={3} name="Income" />
+                        <Line type="monotone" dataKey="expenses" stroke="#ef4444" strokeWidth={3} name="Expenses" />
+                        <Line type="monotone" dataKey="savings" stroke="#3b82f6" strokeWidth={3} name="Available Balance" />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </CardContent>
+                </Card>
+
+                {/* Spending Statistics */}
+                <Card className="md:col-span-2">
+                  <CardHeader>
+                    <CardTitle>Spending Statistics</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid gap-4 md:grid-cols-4">
+                      <div className="p-4 bg-green-50 rounded-lg">
+                        <div className="text-2xl font-bold text-green-600">
+                          {dashboardData.total_income > 0 ? 
+                            Math.round((dashboardData.available_balance / dashboardData.total_income) * 100) : 0}%
+                        </div>
+                        <div className="text-sm text-green-700">Savings Rate</div>
+                      </div>
+                      
+                      <div className="p-4 bg-blue-50 rounded-lg">
+                        <div className="text-2xl font-bold text-blue-600">
+                          {Object.keys(dashboardData.category_breakdown).length}
+                        </div>
+                        <div className="text-sm text-blue-700">Categories Used</div>
+                      </div>
+                      
+                      <div className="p-4 bg-purple-50 rounded-lg">
+                        <div className="text-2xl font-bold text-purple-600">
+                          ₹{Object.keys(dashboardData.category_breakdown).length > 0 ? 
+                            Math.round(dashboardData.total_expenses / Object.keys(dashboardData.category_breakdown).length) : 0}
+                        </div>
+                        <div className="text-sm text-purple-700">Avg per Category</div>
+                      </div>
+                      
+                      <div className="p-4 bg-orange-50 rounded-lg">
+                        <div className="text-2xl font-bold text-orange-600">
+                          {Object.keys(dashboardData.daily_expenses).length}
+                        </div>
+                        <div className="text-sm text-orange-700">Days Tracked</div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+            
+            {!dashboardData && (
+              <Card>
+                <CardContent className="p-8">
+                  <div className="text-center">
+                    <BarChart3 className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                    <p className="text-gray-500">No data available for analytics</p>
+                    <p className="text-sm text-gray-400 mt-2">Start by adding some income and expenses</p>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
           </TabsContent>
 
           <TabsContent value="insights" className="space-y-6">
