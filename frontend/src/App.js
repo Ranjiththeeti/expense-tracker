@@ -116,20 +116,33 @@ function App() {
     }
 
     try {
-      await axios.post(`${API}/income`, {
+      console.log("Adding income:", {
+        user_id: currentUser.id,
+        amount: parseFloat(incomeForm.amount),
+        source: incomeForm.source,
+        date: format(incomeForm.date, "yyyy-MM-dd")
+      });
+
+      const response = await axios.post(`${API}/income`, {
         user_id: currentUser.id,
         amount: parseFloat(incomeForm.amount),
         source: incomeForm.source,
         date: format(incomeForm.date, "yyyy-MM-dd")
       });
       
+      console.log("Income added successfully:", response.data);
+      
       setIncomeForm({ amount: "", source: "", date: new Date() });
       setShowIncomeDialog(false);
-      loadDashboardData(currentUser.id);
-      loadInsights(currentUser.id);
+      
+      // Refresh all data
+      await loadDashboardData(currentUser.id);
+      await loadInsights(currentUser.id);
+      
+      alert("Income added successfully!");
     } catch (error) {
       console.error("Error adding income:", error);
-      alert("Error adding income. Please try again.");
+      alert(`Error adding income: ${error.response?.data?.detail || error.message}`);
     }
   };
 
